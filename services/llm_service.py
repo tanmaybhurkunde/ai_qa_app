@@ -18,8 +18,9 @@ def get_llm():
 
     if provider == "ollama":
         return ChatOllama(
-            model="qwen3:4b",
+            model="qwen3:4b-instruct",
             temperature=0.3 ,
+            top_p=0.1,
             reasoning=False,
             num_predict=500
         )
