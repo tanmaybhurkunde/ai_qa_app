@@ -1,0 +1,10 @@
+Apache Kafka is a distributed event streaming platform.
+
+Kafka is used for real-time data pipelines,
+event-driven architectures, and log aggregation.
+
+Kafka uses producers to publish messages
+and consumers to read messages from topics.
+
+Topics are divided into partitions,
+which allow Kafka to distribute data across brokers.

@@ -15,11 +15,13 @@ qa_prompt = ChatPromptTemplate.from_messages([
         - use_cases: A list of practical real-world applications.
         - Include at least 3 relevant use cases.
         - Do not put explanations inside the topic field.
+        - tools: List relevant technologies associated with the topic.
+        - difficulty: Classify the topic as Beginner, Intermediate, or Advanced.
         """
     ),
     (
         "human",
-        "Explain {question} to {audience}."
+        "Explain {question} to {audience}.", 
     )
 ])
 
