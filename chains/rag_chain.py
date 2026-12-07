@@ -2,9 +2,12 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 from services.llm_service import get_llm
-from services.retriever import retriever
+from services.retriever import get_retriever
+
 
 llm = get_llm()
+retriever = get_retriever()
+
 
 rag_prompt = ChatPromptTemplate.from_template(
     """
@@ -25,14 +28,17 @@ rag_prompt = ChatPromptTemplate.from_template(
     """
 )
 
+
 def format_docs(documents):
     return "\n\n".join(
         document.page_content for document in documents
     )
 
+
 def retrieve_context(question):
     documents = retriever.invoke(question)
     return format_docs(documents)
+
 
 rag_chain = (
     {

@@ -1,16 +1,22 @@
 
 from langchain_ollama import OllamaEmbeddings
 
-embeddings = OllamaEmbeddings(
-    model="nomic-embed-text"
-)
 
-text = "Apache Kafka is a distributed event streaming platform."
+def get_embeddings():
+    return OllamaEmbeddings(
+        model="nomic-embed-text"
+    )
 
-vector = embeddings.embed_query(text)
 
-print("Embedding:")
-print(vector)
+if __name__ == "__main__":
+    embeddings = get_embeddings()
 
-print("\nVector dimensions:")
-print(len(vector))
+    text = "Apache Kafka is a distributed event streaming platform."
+
+    vector = embeddings.embed_query(text)
+
+    print("Embedding:")
+    print(vector)
+
+    print("\nVector dimensions:")
+    print(len(vector))

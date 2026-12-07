@@ -1,12 +1,20 @@
+
 from langchain_community.document_loaders import TextLoader
 
-loader = TextLoader("documents/sample.txt")
 
-documents = loader.load()
+def load_documents(file_path="documents/sample.txt"):
+    loader = TextLoader(file_path)
+    documents = loader.load()
 
-for document in documents:
-    print("Content:")
-    print(document.page_content)
+    return documents
 
-    print("\nMetadata:")
-    print(document.metadata)
+
+if __name__ == "__main__":
+    documents = load_documents()
+
+    for document in documents:
+        print("Content:")
+        print(document.page_content)
+
+        print("\nMetadata:")
+        print(document.metadata)

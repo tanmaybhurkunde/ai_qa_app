@@ -1,35 +1,83 @@
 from langchain_chroma import Chroma
-from services.embedding_service import embeddings
 
-vector_store = Chroma(
-    collection_name="kafka_docs",
-    embedding_function=embeddings,
-    persist_directory="./chroma_db"
-)
+from services.embedding_service import get_embeddings
 
-# retriever
+# get_retriever() creates and returns a retriever ;  
+def get_retriever():
+    embeddings = get_embeddings()
 
-retriever = vector_store.as_retriever(
-    search_kwargs={"k": 2}
-)
+    vector_store = Chroma(
+        collection_name="kafka_docs",
+        embedding_function=embeddings,
+        persist_directory="./chroma_db"
+    )
 
-results = retriever.invoke(
-    "How does Kafka distribute data across brokers?"
-)
+    retriever = vector_store.as_retriever(
+        search_kwargs={"k": 2}
+    )
 
-for index, document in enumerate(results):
-    print(f"\nResult {index + 1}:")
-    print(document.page_content)
+    return retriever
+
+# if __name__ == "__main__" block runs only when you execute this file directly.
+if __name__ == "__main__":
+    retriever = get_retriever()
+
+    results = retriever.invoke(
+        "How does Kafka distribute data across brokers?"
+    )
+
+    for index, result in enumerate(results):
+        print(f"\nResult {index + 1}:")
+        print(result.page_content)
 
 
 
-# similarity_search()
-# results = vector_store.similarity_search(
-#     query="How does Kafka distribute data across brokers?",
-#     k=2
-# )
 
-# for index, document in enumerate(results):
-#     print(f"\nResult {index + 1}:")
-#     print(document.page_content)
-#     print("Metadata:", document.metadata)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# from langchain_chroma import Chroma
+
+# from services.embedding_service import get_embeddings
+
+# # retriever reusable  ; Chroma connects to your existing database
+# def get_retriever():
+#     embeddings = get_embeddings()
+
+#     vector_store = Chroma(
+#         collection_name="kafka_docs",
+#         embedding_function=embeddings,
+#         persist_directory="./chroma_db"
+#     )
+
+#     retriever = vector_store.as_retriever(
+#         search_kwargs={"k": 2}
+#     )
+
+#     return retriever
+
+
+# if __name__ == "__main__":
+#     retriever = get_retriever()
+
+#     results = retriever.invoke(
+#         "How does Kafka distribute data across brokers?"
+#     )
+
+#     for index, document in enumerate(results):
+#         print(f"\nResult {index + 1}:")
+#         print(document.page_content)

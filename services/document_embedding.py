@@ -1,23 +1,28 @@
 
-from langchain_ollama import OllamaEmbeddings
-from loaders.document_loader import documents
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from loaders.document_loader import load_documents
+from loaders.text_splitter import split_documents
+from services.embedding_service import get_embeddings
 
-text_splitter = RecursiveCharacterTextSplitter(
-    chunk_size=150,
-    chunk_overlap=30
-)
 
-chunks = text_splitter.split_documents(documents)
+# reusable functions for all three operations
 
-embeddings = OllamaEmbeddings(
-    model="nomic-embed-text"
-)
 
-vectors = embeddings.embed_documents(
-    [chunk.page_content for chunk in chunks]
-)
+def generate_document_embeddings():
+    documents = load_documents()
+    chunks = split_documents(documents)
 
-print("Number of chunks:", len(chunks))
-print("Number of embeddings:", len(vectors))
-print("Dimensions per embedding:", len(vectors[0]))
+    embeddings = get_embeddings()
+
+    vectors = embeddings.embed_documents(
+        [chunk.page_content for chunk in chunks]
+    )
+
+    return chunks, vectors
+
+
+if __name__ == "__main__":
+    chunks, vectors = generate_document_embeddings()
+
+    print("Number of chunks:", len(chunks))
+    print("Number of embeddings:", len(vectors))
+    print("Dimensions per embedding:", len(vectors[0]))
