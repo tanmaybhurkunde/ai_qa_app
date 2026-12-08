@@ -8,8 +8,12 @@ from services.embedding_service import get_embeddings
 def create_vector_store():
     documents = load_documents()
     chunks = split_documents(documents)
+    for chunk in chunks:
+        chunk.metadata["technology"] = "Kafka"
+        chunk.metadata["category"] = "Streaming"
 
     embeddings = get_embeddings()
+
 
     # Remove the previous collection before rebuilding it.
     existing_store = Chroma(
@@ -26,6 +30,12 @@ def create_vector_store():
         collection_name="kafka_docs",
         persist_directory="./chroma_db"
     )
+    results = vector_store.get(
+    include=["metadatas", "documents"]
+    )
+
+    for metadata in results["metadatas"]:
+        print(metadata)
 
     return vector_store
 
