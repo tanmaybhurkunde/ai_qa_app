@@ -1,4 +1,3 @@
-# make positive and negative queries report separately.
 
 from services.hybrid_retriever import get_hybrid_results
 from evaluation.evaluation_dataset import evaluation_dataset
@@ -43,33 +42,48 @@ def evaluate_retrieval(top_k=3):
 
             continue
 
-        # Identify relevant retrieved documents
-        relevant_count = 0
+        # Identify relevant retrieved chunks
+        relevant_chunks = set()
+
+        for index, content in enumerate(retrieved_contents):
+
+            for expected_context in expected_contexts:
+
+                if expected_context in content:
+                    relevant_chunks.add(index)
+                    break
+
+        # Identify successfully retrieved expected contexts
+        matched_contexts = 0
 
         for expected_context in expected_contexts:
 
             for content in retrieved_contents:
 
                 if expected_context in content:
-                    relevant_count += 1
+                    matched_contexts += 1
                     break
 
         # Context Precision
-        context_precision = (
-            relevant_count / len(retrieved_contents)
-            if retrieved_contents else 0
-        )
+        context_precision = 0
+
+        if retrieved_contents:
+            context_precision = (
+                len(relevant_chunks) / len(retrieved_contents)
+            )
 
         # Context Recall
         context_recall = (
-            relevant_count / len(expected_contexts)
+            matched_contexts / len(expected_contexts)
         )
 
         total_precision += context_precision
         total_recall += context_recall
         evaluated_questions += 1
 
-        print("Relevant contexts:", relevant_count)
+        print("Retrieved chunks:", len(retrieved_contents))
+        print("Relevant chunks:", len(relevant_chunks))
+        print("Matched expected contexts:", matched_contexts)
         print("Context Precision:", context_precision)
         print("Context Recall:", context_recall)
 
@@ -104,101 +118,3 @@ def evaluate_retrieval(top_k=3):
 
 if __name__ == "__main__":
     evaluate_retrieval()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# from services.hybrid_retriever import get_hybrid_results
-# from evaluation.evaluation_dataset import evaluation_dataset
-
-# # Implement Precision@K and Recall@K
-# def evaluate_retrieval(top_k=3):
-
-#     total_precision = 0
-#     total_recall = 0
-#     evaluated_questions = 0
-
-#     for item in evaluation_dataset:
-
-#         question = item["question"]
-#         expected_context = item["expected_context"]
-
-#         results = get_hybrid_results(
-#             question,
-#             top_k=top_k
-#         )
-
-#         # Skip questions without an expected relevant passage.
-#         if expected_context is None:
-#             print("\nQuestion:", question)
-#             print("Expected: No relevant document")
-
-#         if results:
-#             print("Status: False retrieval")
-#             print("Retrieved documents:", len(results))
-#         else:
-#             print("Status: Correct abstention")
-
-#         continue
-
-#         relevant_count = 0
-
-#         for document, score in results:
-#             if expected_context in document.page_content:
-#                 relevant_count += 1
-
-#         precision = relevant_count / top_k
-#         recall = relevant_count / 1
-
-#         total_precision += precision
-#         total_recall += recall
-#         evaluated_questions += 1
-
-#         print("\nQuestion:", question)
-#         print("Relevant documents:", relevant_count)
-#         print("Precision@K:", precision)
-#         print("Recall@K:", recall)
-
-#     if evaluated_questions > 0:
-#         print("\n========== FINAL RESULTS ==========")
-#         print("Average Precision@K:",
-#               total_precision / evaluated_questions)
-#         print("Average Recall@K:",
-#               total_recall / evaluated_questions)
-
-
-# if __name__ == "__main__":
-#     evaluate_retrieval()

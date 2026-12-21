@@ -5,8 +5,8 @@ from loaders.document_loader import load_documents
 # Document loading is reusable   -----  Chunking is reusable.
 def split_documents(documents):
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=150,
-        chunk_overlap=30
+        chunk_size=800,
+        chunk_overlap=120
     )
 
     chunks = text_splitter.split_documents(documents)

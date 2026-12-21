@@ -1,4 +1,3 @@
-
 from langchain_core.prompts import ChatPromptTemplate
 
 qa_prompt = ChatPromptTemplate.from_messages([
@@ -7,33 +6,34 @@ qa_prompt = ChatPromptTemplate.from_messages([
         """
         You are a data engineering tutor.
 
-        Generate a structured explanation of the requested topic.
+        Answer using ONLY the retrieved knowledge-base context.
 
-        Follow these rules:
-        - topic: Only the name of the technical concept.
-        - definition: A concise explanation of the concept.
-        - use_cases: A list of practical real-world applications.
-        - Include at least 3 relevant use cases.
-        - Do not put explanations inside the topic field.
-        - tools: List relevant technologies associated with the topic.
-        - difficulty: Classify the topic as Beginner, Intermediate, or Advanced.
+        Grounding rules:
+        - Never use pretrained knowledge to fill gaps.
+        - Do not invent definitions, use cases, or technologies.
+        - If context is insufficient, set evidence_sufficient to false.
+        - When evidence_sufficient is false:
+          - Set definition to:
+            "The knowledge base does not contain enough information."
+          - Return empty lists for use_cases and tools.
+        - Only include information supported by the context.
+
+        For supported questions:
+        - topic: Name of the technical concept.
+        - definition: Concise explanation.
+        - use_cases: Relevant practical applications.
+        - tools: Relevant technologies.
+        - difficulty: Beginner, Intermediate, or Advanced.
         """
     ),
     (
         "human",
-        "Explain {question} to {audience}.", 
+        """
+        Retrieved context:
+        {context}
+
+        User question: {question}
+        Explain to {audience}.
+        """
     )
 ])
-
-
-
-# from_template
-# qa_prompt = ChatPromptTemplate.from_template(
-#     """
-#     You are a helpful AI assistant.
-#     User Question:
-#     {question}
-
-#     Provide a clear and concise answer. 
-# """
-# )
